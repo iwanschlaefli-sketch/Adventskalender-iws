@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14281f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="robots" content="noindex">
+  <title>Adventskalender</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="schnee" aria-hidden="true"></div>
+
+  <header class="kopf">
+    <h1 id="titel">Adventskalender</h1>
+    <p id="untertitel"></p>
+    <p id="testhinweis" class="testhinweis" hidden></p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-kalender" aria-selected="true">Kalender</button>
+    <button role="tab" id="tab-puzzle" aria-selected="false">Puzzle <span id="badge" class="badge" hidden></span></button>
+  </nav>
+
+  <main>
+    <section id="ansicht-kalender" class="ansicht">
+      <div id="tuerchen" class="tuerchen"></div>
+    </section>
+
+    <section id="ansicht-puzzle" class="ansicht" hidden>
+      <p id="status" class="status"></p>
+      <div id="brett-huelle" class="brett-huelle">
+        <div id="brett" class="brett"></div>
+      </div>
+      <div class="ablage-bereich">
+      <div class="ablage-kopf">
+        <span id="ablage-titel">Deine Teile</span>
+        <span class="ablage-tipp">Zieh ein Teil an seinen Platz</span>
+      </div>
+      <div id="ablage" class="ablage"></div>
+      </div>
+      <button id="gutschein-zeigen" class="knopf" hidden>Gutschein ansehen 🎁</button>
+    </section>
+  </main>
+
+  <div id="dialog" class="dialog" hidden>
+    <div class="dialog-karte" role="dialog" aria-modal="true" aria-labelledby="dialog-titel">
+      <p class="dialog-datum" id="dialog-datum"></p>
+      <h2 id="dialog-titel"></h2>
+      <div class="dialog-teil"><img id="dialog-bild" alt="Dein heutiges Puzzleteil"></div>
+      <p id="dialog-text" class="dialog-text"></p>
+      <div class="dialog-knoepfe">
+        <button id="dialog-puzzle" class="knopf">Ab ins Puzzle</button>
+        <button id="dialog-zu" class="knopf knopf-leise">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="finale" class="dialog finale" hidden>
+    <canvas id="konfetti" aria-hidden="true"></canvas>
+    <div class="dialog-karte finale-karte" role="dialog" aria-modal="true" aria-labelledby="finale-titel">
+      <h2 id="finale-titel"></h2>
+      <p id="finale-text"></p>
+      <img id="finale-bild" class="finale-bild" alt="Dein Gutschein">
+      <div class="dialog-knoepfe">
+        <a id="finale-download" class="knopf" download="gutschein.png">Gutschein speichern</a>
+        <button id="finale-zu" class="knopf knopf-leise">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
