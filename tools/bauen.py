@@ -50,8 +50,8 @@ KANTE = [
 
 STANDARD_TEXTE = {
     "texte": [f"Text für den {i}. Dezember folgt ✨" for i in range(1, 25)],
-    "schlussTitel": "Frohe Weihnachten!",
-    "schlussText": "Du hast das ganze Puzzle gelöst. Hier ist dein Geschenk ♥",
+    "schlussTitel": "Dein letzter Hinweis",
+    "schlussText": "Hier steht bald dein letzter Hinweis ✨",
 }
 
 

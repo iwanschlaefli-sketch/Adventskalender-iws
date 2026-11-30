@@ -51,6 +51,7 @@
       <div id="brett-huelle" class="brett-huelle">
         <div id="brett" class="brett"></div>
       </div>
+      <p id="brett-tipp" class="brett-tipp" hidden>Tipp: Tippe auf ein gelegtes Teil, um seinen Text nochmals zu lesen.</p>
       <div class="ablage-bereich">
       <div class="ablage-kopf">
         <span id="ablage-titel">Deine Teile</span>
@@ -58,7 +59,7 @@
       </div>
       <div id="ablage" class="ablage"></div>
       </div>
-      <button id="gutschein-zeigen" class="knopf" hidden>Gutschein ansehen 🎁</button>
+      <button id="gutschein-zeigen" class="knopf" hidden>Letzten Hinweis ansehen ✨</button>
     </section>
   </main>
 
@@ -79,11 +80,10 @@
     <canvas id="konfetti" aria-hidden="true"></canvas>
     <div class="dialog-karte finale-karte" role="dialog" aria-modal="true" aria-labelledby="finale-titel">
       <h2 id="finale-titel"></h2>
-      <p id="finale-text"></p>
-      <img id="finale-bild" class="finale-bild" alt="Dein Gutschein">
+      <img id="finale-bild" class="finale-bild" alt="Das fertige Puzzle">
+      <p id="finale-text" class="finale-text"></p>
       <div class="dialog-knoepfe">
-        <a id="finale-download" class="knopf" download="gutschein.png">Gutschein speichern</a>
-        <button id="finale-zu" class="knopf knopf-leise">Schliessen</button>
+        <button id="finale-zu" class="knopf">Schliessen</button>
       </div>
     </div>
   </div>

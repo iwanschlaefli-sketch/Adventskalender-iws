@@ -152,9 +152,10 @@
     $("dialog-bild").src = teilVonTag(tag).datei;
     $("dialog-text").textContent = K.texte[tag - 1] || "";
     const gelegt = zustand.gelegt.includes(tag);
-    $("dialog-puzzle").textContent = gelegt ? "Zum Puzzle" : "Ab ins Puzzle";
+    $("dialog-puzzle").hidden = gelegt;
+    $("dialog-zu").textContent = gelegt ? "Schliessen" : "Später";
     $("dialog").hidden = false;
-    $("dialog-puzzle").focus();
+    (gelegt ? $("dialog-zu") : $("dialog-puzzle")).focus();
   }
 
   // ---------- Puzzle ----------
@@ -221,6 +222,8 @@
       ablage.appendChild(p);
     }
     $("status").innerHTML = `<b>${zustand.gelegt.length}</b> von 24 Teilen gelegt`;
+    $("brett-tipp").hidden = zustand.gelegt.length === 0;
+    $("brett").classList.toggle("klickbar", zustand.gelegt.length > 0);
     $("brett").classList.toggle("komplett", komplett());
     $("gutschein-zeigen").hidden = !komplett();
     aktualisiereKalender();
@@ -321,9 +324,7 @@
   async function zeigeFinale() {
     $("finale-titel").textContent = K.schlussTitel;
     $("finale-text").textContent = K.schlussText;
-    const url = await gutscheinBild();
-    $("finale-bild").src = url;
-    $("finale-download").href = url;
+    $("finale-bild").src = await gutscheinBild();
     $("finale").hidden = false;
     zustand.finaleGesehen = true;
     speichern();
@@ -471,6 +472,15 @@
     $("dialog").addEventListener("click", (e) => { if (e.target === $("dialog")) $("dialog").hidden = true; });
     $("finale-zu").addEventListener("click", () => { $("finale").hidden = true; });
     $("gutschein-zeigen").addEventListener("click", zeigeFinale);
+    // Tipp auf ein gelegtes Teil zeigt den Text dieses Tages nochmals
+    $("brett").addEventListener("click", (e) => {
+      const br = $("brett").getBoundingClientRect();
+      const zelle = meta.zelle * massstab;
+      const spalte = Math.floor((e.clientX - br.left) / zelle);
+      const zeile = Math.floor((e.clientY - br.top) / zelle);
+      const tag = meta.teile.findIndex((t) => t.zeile === zeile && t.spalte === spalte) + 1;
+      if (tag > 0 && zustand.gelegt.includes(tag)) zeigeDialog(tag);
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { $("dialog").hidden = true; $("finale").hidden = true; }
     });

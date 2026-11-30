@@ -254,3 +254,15 @@ body:not(.entsperrt) main { display: none; }
 .login-fehler { min-height: 1.4em; margin: 8px 0 10px !important; color: var(--rot); font-weight: 700; font-size: .95rem; }
 .login-karte .knopf { width: 100%; }
 .knopf:disabled { opacity: .7; cursor: progress; }
+
+/* ---------- Texte erneut lesen & letzter Hinweis ---------- */
+.brett.klickbar { cursor: pointer; }
+.brett-tipp { text-align: center; margin: 10px 0 0; font-size: .88rem; color: var(--text-leise); }
+.brett-tipp[hidden] { display: none; }
+.dialog-knoepfe [hidden] { display: none; }
+.finale-text {
+  font-family: "Fraunces", Georgia, serif; font-size: 1.25rem; line-height: 1.5; color: #2b2420;
+  white-space: pre-line; margin: 4px 0 20px; padding: 16px; border-radius: 12px;
+  background: #f3e8cc; border: 1.5px dashed var(--gold);
+}
+.knopf:focus-visible { outline: 3px solid rgba(232, 195, 114, .55); outline-offset: 2px; }
