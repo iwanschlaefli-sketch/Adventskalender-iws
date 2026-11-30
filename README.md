@@ -6,21 +6,31 @@ Am 24. ergeben alle 24 Teile zusammen das Bild des Gutscheins.
 ## Aufbau
 
 - `site/`: die Website (reines HTML/CSS/JS, kein Build nötig)
-  - `config.js`: **Texte pro Tag, Titel, Jahr**, hier anpassen
-  - `teile/` + `teile.json`: die geschnittenen Puzzleteile (generiert)
-- `tools/puzzle_schneiden.py`: schneidet ein Bild in 24 Teile
-- `quelle/`: Originalbilder, **wird nicht committet** (siehe `.gitignore`)
+  - `config.js`: öffentliche Einstellungen (Titel, Jahr, Zeitzone)
+  - `daten.bin`: **verschlüsselt** (AES-256-GCM, Schlüssel per PBKDF2 aus dem Passwort):
+    alle 24 Puzzleteile und alle Texte. Ohne Passwort ist nichts davon lesbar,
+    weder im öffentlichen Repo noch auf der Website.
+- `tools/bauen.py`: schneidet das Bild in 24 Teile und verschlüsselt alles in `daten.bin`
+- `quelle/`: Originalbild und Texte, **wird nie committet** (siehe `.gitignore`)
 
-## Eigenes Bild verwenden
+## Bild, Texte oder Passwort ändern
 
 ```bash
-pip install pillow
-python3 tools/puzzle_schneiden.py quelle/gutschein.jpg --zuletzt "2,0 2,1 2,2 2,3"
+pip install pillow cryptography
+export ADVENT_PASSWORT='…'
+
+# Bild schneiden (Querformat -> 6×4, Hochformat -> 4×6 Teile)
+python3 tools/bauen.py --bild quelle/gutschein.jpg --zuletzt "0,4 1,4"
+
+# Texte setzen: quelle/texte.json = {"texte": [24 Texte], "schlussTitel": "…", "schlussText": "…"}
+python3 tools/bauen.py --texte quelle/texte.json
+
+# Passwort ändern
+ADVENT_PASSWORT_ALT='alt' ADVENT_PASSWORT='neu' python3 tools/bauen.py
 ```
 
-Das Bild wird auf 1200 × 1800 (Hochformat 2:3) zugeschnitten, in ein Raster aus 4 Spalten × 6 Zeilen.
-`--zuletzt` nennt die Teile (Zeile,Spalte, ab 0 gezählt), die erst an den letzten Tagen kommen,
-z.B. dort, wo der Gutschein-Text steht.
+`--zuletzt` nennt Teile (Zeile,Spalte, ab 0 gezählt), die erst an den letzten Tagen kommen.
+Nach einer Passwortänderung muss es auf jedem Gerät einmal neu eingegeben werden.
 
 ## Lokal testen
 
