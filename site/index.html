@@ -24,6 +24,18 @@
     <p id="testhinweis" class="testhinweis" hidden></p>
   </header>
 
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="dialog-karte login-karte" autocomplete="on">
+      <div class="login-stern" aria-hidden="true">✦</div>
+      <h2>Psst … nur für dich</h2>
+      <p>Gib das Passwort ein, um deinen Adventskalender zu öffnen.</p>
+      <input type="text" name="username" value="adventskalender" autocomplete="username" hidden>
+      <input id="login-passwort" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" required>
+      <p id="login-fehler" class="login-fehler" role="alert"></p>
+      <button id="login-knopf" class="knopf" type="submit">Öffnen</button>
+    </form>
+  </div>
+
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-kalender" aria-selected="true">Kalender</button>
     <button role="tab" id="tab-puzzle" aria-selected="false">Puzzle <span id="badge" class="badge" hidden></span></button>

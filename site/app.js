@@ -7,7 +7,8 @@
   const testDatum = params.get("datum"); // z.B. ?datum=2026-12-10 zum Ausprobieren
   const SPEICHER = "adventspuzzle-" + K.jahr + (testDatum ? "-test" : "");
 
-  let meta;            // Inhalt von teile.json
+  const SCHLUESSEL = "adventspuzzle-schluessel";
+  let meta;            // Raster-Infos + Teile aus der entschlüsselten daten.bin
   let massstab = 1;    // Brett-Pixel pro Bild-Pixel
   let zustand = laden();
 
@@ -162,7 +163,7 @@
     const huelle = $("brett-huelle");
     const verfuegbar = huelle.clientWidth || 340;
     const maxHoehe = Math.max(260, window.innerHeight - 300);
-    const breite = Math.min(verfuegbar, maxHoehe * meta.breite / meta.hoehe, 460);
+    const breite = Math.min(verfuegbar, maxHoehe * meta.breite / meta.hoehe, 460 * Math.max(1, meta.breite / meta.hoehe));
     massstab = breite / meta.breite;
     const brett = $("brett");
     brett.style.width = breite + "px";
@@ -375,6 +376,67 @@
     }
   }
 
+  // ---------- Passwort & Entschlüsselung ----------
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const zuB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+
+  async function schluesselAusPasswort(passwort, huelle) {
+    const basis = await crypto.subtle.importKey("raw", new TextEncoder().encode(passwort), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", hash: "SHA-256", salt: b64(huelle.salt), iterations: huelle.iterationen },
+      basis, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  }
+
+  async function entschluesseln(schluessel, huelle) {
+    const roh = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(huelle.iv) }, schluessel, b64(huelle.daten));
+    return JSON.parse(new TextDecoder().decode(roh));
+  }
+
+  function entsperren(huelle) {
+    // 1. gespeicherter Schlüssel (angemeldet bleiben)
+    const versuchGespeichert = async () => {
+      let gespeichert = null;
+      try { gespeichert = JSON.parse(localStorage.getItem(SCHLUESSEL)); } catch (e) { /* ignorieren */ }
+      if (!gespeichert || gespeichert.salt !== huelle.salt) return null;
+      try {
+        const k = await crypto.subtle.importKey("raw", b64(gespeichert.key), "AES-GCM", false, ["decrypt"]);
+        return await entschluesseln(k, huelle);
+      } catch (e) { return null; }
+    };
+
+    // 2. Passwort abfragen
+    return versuchGespeichert().then((inhalt) => inhalt || new Promise((fertig) => {
+      const form = $("login-form"), feld = $("login-passwort"), fehler = $("login-fehler"), knopf = $("login-knopf");
+      $("login").hidden = false;
+      feld.focus();
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!feld.value) return;
+        fehler.textContent = "";
+        knopf.disabled = true;
+        knopf.textContent = "Einen Moment …";
+        try {
+          const k = await schluesselAusPasswort(feld.value, huelle);
+          const inhalt = await entschluesseln(k, huelle);
+          try {
+            localStorage.setItem(SCHLUESSEL, JSON.stringify({ salt: huelle.salt, key: zuB64(await crypto.subtle.exportKey("raw", k)) }));
+          } catch (err) { /* dann eben jedes Mal Passwort */ }
+          $("login").hidden = true;
+          fertig(inhalt);
+        } catch (err) {
+          fehler.textContent = "Das Passwort stimmt leider nicht.";
+          feld.select();
+          form.classList.remove("wackeln");
+          void form.offsetWidth;
+          form.classList.add("wackeln");
+        } finally {
+          knopf.disabled = false;
+          knopf.textContent = "Öffnen";
+        }
+      });
+    }));
+  }
+
   // ---------- Start ----------
   async function start() {
     document.title = K.titel;
@@ -393,9 +455,14 @@
     }
 
     schnee();
-    meta = await (await fetch("teile.json", { cache: "no-cache" })).json();
-    // Bilder vorladen
-    for (const t of meta.teile) { const i = new Image(); i.src = t.datei; }
+    if (!window.crypto || !crypto.subtle) throw new Error("Web Crypto nicht verfügbar (nur über https)");
+    const huelle = await (await fetch("daten.bin", { cache: "no-cache" })).json();
+    const inhalt = await entsperren(huelle);
+    meta = { ...inhalt.meta, teile: inhalt.teile };
+    K.texte = inhalt.texte;
+    K.schlussTitel = inhalt.schlussTitel;
+    K.schlussText = inhalt.schlussText;
+    document.body.classList.add("entsperrt");
 
     $("tab-kalender").addEventListener("click", () => zeigeAnsicht("kalender"));
     $("tab-puzzle").addEventListener("click", () => zeigeAnsicht("puzzle"));
