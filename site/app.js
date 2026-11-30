@@ -463,6 +463,7 @@
     K.texte = inhalt.texte;
     K.schlussTitel = inhalt.schlussTitel;
     K.schlussText = inhalt.schlussText;
+    K.einleitung = inhalt.einleitung || "";
     document.body.classList.add("entsperrt");
 
     $("tab-kalender").addEventListener("click", () => zeigeAnsicht("kalender"));
@@ -471,6 +472,17 @@
     $("dialog-puzzle").addEventListener("click", () => { $("dialog").hidden = true; zeigeAnsicht("puzzle"); });
     $("dialog").addEventListener("click", (e) => { if (e.target === $("dialog")) $("dialog").hidden = true; });
     $("finale-zu").addEventListener("click", () => { $("finale").hidden = true; });
+    const zeigeEinleitung = () => {
+      $("einleitung-text").textContent = K.einleitung;
+      $("einleitung").hidden = false;
+      $("einleitung-zu").focus();
+    };
+    $("einleitung-zeigen").hidden = !K.einleitung;
+    $("einleitung-zeigen").addEventListener("click", zeigeEinleitung);
+    $("einleitung-zu").addEventListener("click", () => {
+      $("einleitung").hidden = true;
+      if (!zustand.einleitungGesehen) { zustand.einleitungGesehen = true; speichern(); }
+    });
     $("gutschein-zeigen").addEventListener("click", zeigeFinale);
     // Tipp auf ein gelegtes Teil zeigt den Text dieses Tages nochmals
     $("brett").addEventListener("click", (e) => {
@@ -482,7 +494,7 @@
       if (tag > 0 && zustand.gelegt.includes(tag)) zeigeDialog(tag);
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { $("dialog").hidden = true; $("finale").hidden = true; }
+      if (e.key === "Escape") { $("dialog").hidden = true; $("finale").hidden = true; $("einleitung-zu").click(); }
     });
     window.addEventListener("resize", brettGroesse);
 
@@ -490,6 +502,7 @@
     bauePuzzle();
     zeigeAnsicht(params.get("ansicht") === "puzzle" ? "puzzle" : "kalender");
     if (komplett() && !zustand.finaleGesehen) zeigeFinale();
+    else if (K.einleitung && !zustand.einleitungGesehen) zeigeEinleitung();
   }
 
   start().catch((err) => {

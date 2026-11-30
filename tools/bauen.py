@@ -15,7 +15,7 @@ Optionen:
     --zuletzt "1,4 1,3"   Teile (Zeile,Spalte, ab 0), die an den letzten Tagen kommen.
     --seed 2026           Zufallswert für Nasenrichtung und Reihenfolge.
 
-texte.json: {"texte": ["…", … 24 Stück], "schlussTitel": "…", "schlussText": "…"}
+texte.json: {"einleitung": "…", "texte": ["…", … 24 Stück], "schlussTitel": "…", "schlussText": "…"}
 """
 import argparse
 import base64
@@ -49,6 +49,7 @@ KANTE = [
 ]
 
 STANDARD_TEXTE = {
+    "einleitung": "",
     "texte": [f"Text für den {i}. Dezember folgt ✨" for i in range(1, 25)],
     "schlussTitel": "Dein letzter Hinweis",
     "schlussText": "Hier steht bald dein letzter Hinweis ✨",

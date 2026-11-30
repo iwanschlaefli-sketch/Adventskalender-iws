@@ -44,6 +44,7 @@
   <main>
     <section id="ansicht-kalender" class="ansicht">
       <div id="tuerchen" class="tuerchen"></div>
+      <button id="einleitung-zeigen" class="link-knopf" hidden>✉️ Einleitung nochmals lesen</button>
     </section>
 
     <section id="ansicht-puzzle" class="ansicht" hidden>
@@ -72,6 +73,17 @@
       <div class="dialog-knoepfe">
         <button id="dialog-puzzle" class="knopf">Ab ins Puzzle</button>
         <button id="dialog-zu" class="knopf knopf-leise">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="einleitung" class="dialog" hidden>
+    <div class="dialog-karte" role="dialog" aria-modal="true" aria-labelledby="einleitung-titel">
+      <div class="login-stern" aria-hidden="true">✦</div>
+      <h2 id="einleitung-titel">Für dich</h2>
+      <p id="einleitung-text" class="dialog-text"></p>
+      <div class="dialog-knoepfe">
+        <button id="einleitung-zu" class="knopf">Los geht's</button>
       </div>
     </div>
   </div>

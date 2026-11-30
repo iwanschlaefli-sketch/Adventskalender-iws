@@ -266,3 +266,10 @@ body:not(.entsperrt) main { display: none; }
   background: #f3e8cc; border: 1.5px dashed var(--gold);
 }
 .knopf:focus-visible { outline: 3px solid rgba(232, 195, 114, .55); outline-offset: 2px; }
+
+.link-knopf {
+  display: block; margin: 22px auto 0; border: 0; background: none; cursor: pointer;
+  color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.link-knopf[hidden] { display: none; }
+#einleitung .dialog-text { text-align: left; }
