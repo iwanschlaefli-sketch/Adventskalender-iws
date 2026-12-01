@@ -70,8 +70,9 @@ def entschluesseln(passwort):
     return json.loads(roh)
 
 
-def verschluesseln(passwort, inhalt):
-    salt, iv = os.urandom(16), os.urandom(12)
+def verschluesseln(passwort, inhalt, salt=None):
+    # Gleicher Salt bei gleichem Passwort => gleicher Schlüssel, gemerkte Logins bleiben gültig.
+    salt, iv = salt or os.urandom(16), os.urandom(12)
     roh = json.dumps(inhalt, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     daten = AESGCM(schluessel(passwort, salt)).encrypt(iv, roh, None)
     huelle = {"v": 1, "iterationen": ITERATIONEN,
@@ -164,9 +165,12 @@ def main():
         sys.exit("Bitte das Passwort in ADVENT_PASSWORT setzen.")
 
     inhalt = {}
+    alter_salt = None
     if DATEI.exists():
         try:
             inhalt = entschluesseln(os.environ.get("ADVENT_PASSWORT_ALT") or passwort)
+            if not os.environ.get("ADVENT_PASSWORT_ALT"):
+                alter_salt = base64.b64decode(json.loads(DATEI.read_text())["salt"])
         except Exception:
             if not args.bild:
                 sys.exit("Bestehende daten.bin lässt sich nicht entschlüsseln (falsches Passwort? "
@@ -187,7 +191,7 @@ def main():
     for k, v in STANDARD_TEXTE.items():
         inhalt.setdefault(k, v)
 
-    verschluesseln(passwort, inhalt)
+    verschluesseln(passwort, inhalt, alter_salt)
     print(f"{DATEI.relative_to(ROOT)} geschrieben ({DATEI.stat().st_size // 1024} KB, "
           f"{inhalt['meta']['spalten']}×{inhalt['meta']['zeilen']} Teile).")
 
